@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pegadinhas da OAB — Prof. Caqui | Exame 47</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0ece4;color:#2a2a2a;min-height:100vh;-webkit-font-smoothing:antialiased;}
+
+/* ── HEADER ── */
+.header{padding:2.5rem 2rem 2rem;max-width:820px;margin:0 auto;}
+.tag{display:inline-block;background:#E8730C;color:#fff;font-size:10px;font-weight:700;letter-spacing:.12em;padding:3px 10px;border-radius:4px;margin-bottom:1rem;text-transform:uppercase;}
+.header h1{font-size:24px;font-weight:700;color:#1B2A4A;line-height:1.3;margin-bottom:.35rem;}
+.header h1 em{font-style:normal;color:#E8730C;}
+.header p{font-size:13.5px;color:#666;line-height:1.65;max-width:480px;}
+
+/* ── BARRA SUPERIOR (placar + filtros num scroll horizontal) ── */
+.topbar{position:sticky;top:0;z-index:10;background:#e8e2d8;border-bottom:1px solid rgba(0,0,0,.08);}
+.placar{display:flex;gap:0;padding:.75rem 2rem;align-items:center;max-width:820px;margin:0 auto;}
+.pg{display:flex;flex-direction:column;align-items:flex-start;padding-right:1.5rem;margin-right:1.5rem;border-right:1px solid rgba(0,0,0,.1);}
+.pg:last-of-type{border-right:none;}
+.pg .v{font-size:17px;font-weight:700;color:#E8730C;line-height:1;}
+.pg .l{font-size:10px;color:#888;margin-top:2px;letter-spacing:.04em;}
+.pg-reset{margin-left:auto;font-size:11px;color:#999;background:none;border:none;cursor:pointer;letter-spacing:.04em;padding:4px 0;}
+.pg-reset:hover{color:#E8730C;}
+
+.filtros{overflow-x:auto;padding:.625rem 2rem;display:flex;gap:6px;scrollbar-width:none;max-width:820px;margin:0 auto;}
+.filtros::-webkit-scrollbar{display:none;}
+.filtro-btn{flex-shrink:0;padding:5px 13px;border-radius:4px;border:1px solid rgba(0,0,0,.15);background:transparent;color:#777;font-size:12px;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.filtro-btn.active{background:#E8730C;border-color:#E8730C;color:#fff;}
+.filtro-btn:hover:not(.active){border-color:rgba(232,115,12,.6);color:#E8730C;}
+
+/* ── MODO TOGGLE ── */
+.modo-wrap{max-width:820px;margin:1.5rem auto 0;padding:0 2rem;}
+.modo-toggle{display:inline-flex;background:rgba(0,0,0,.07);border-radius:6px;padding:3px;}
+.modo-btn{padding:6px 16px;border-radius:4px;border:none;background:transparent;color:#888;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;letter-spacing:.02em;}
+.modo-btn.active{background:#1B2A4A;color:#fff;}
+
+/* ── CONTEÚDO ── */
+.content{max-width:820px;margin:0 auto;padding:1.5rem 2rem 3rem;}
+
+/* ── BLOCO POR MATÉRIA ── */
+.materia-bloco{margin-bottom:2.25rem;}
+.mat-titulo{display:flex;align-items:center;gap:.625rem;margin-bottom:.875rem;padding-bottom:.625rem;border-bottom:1px solid rgba(0,0,0,.08);}
+.mat-titulo h2{font-size:13px;font-weight:600;color:#888;letter-spacing:.04em;text-transform:uppercase;}
+.mat-badge{font-size:10px;color:#E8730C;font-weight:600;}
+.mat-progress{flex:1;height:2px;background:rgba(0,0,0,.1);border-radius:2px;}
+.mat-progress-fill{height:100%;background:#E8730C;border-radius:2px;transition:width .35s;}
+
+/* ── CARD PEGADINHA ── */
+.pegadinha-card{border-bottom:1px solid rgba(0,0,0,.08);transition:background .15s;}
+.pegadinha-card:last-child{border-bottom:none;}
+.pegadinha-card.vista .card-num{background:#E8730C;color:#fff;border-color:#E8730C;}
+
+.card-header{padding:.875rem 0;cursor:pointer;display:flex;align-items:center;gap:.875rem;}
+.card-num{width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:rgba(0,0,0,.3);flex-shrink:0;transition:all .2s;}
+.card-titulo{font-size:13.5px;color:#333;flex:1;line-height:1.45;}
+.card-arrow{color:rgba(0,0,0,.3);transition:transform .2s;font-size:11px;flex-shrink:0;}
+.pegadinha-card.open .card-arrow{transform:rotate(180deg);}
+
+.card-body{display:none;padding-bottom:1.25rem;padding-left:2.375rem;}
+.pegadinha-card.open .card-body{display:block;}
+
+.row-errado{margin-bottom:.625rem;}
+.row-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.3rem;}
+.row-label.err{color:rgba(232,115,12,.7);}
+.row-label.ok{color:rgba(100,160,220,.7);}
+.row-texto{font-size:13px;line-height:1.7;color:#444;background:rgba(0,0,0,.03);border-left:2px solid rgba(232,115,12,.3);padding:.625rem .875rem;border-radius:0 4px 4px 0;}
+.row-texto.certo{border-left-color:rgba(60,120,200,.4);color:#2a4a7a;}
+.dica-txt{font-size:11.5px;color:#999;margin-top:.5rem;font-style:italic;padding-left:.25rem;}
+
+/* ── QUIZ ── */
+.quiz-container{max-width:600px;margin:0 auto;}
+.quiz-prog-row{display:flex;align-items:center;gap:.75rem;margin-bottom:1.5rem;}
+.quiz-prog-bar{flex:1;height:2px;background:rgba(0,0,0,.1);border-radius:2px;}
+.quiz-prog-fill{height:100%;background:#E8730C;border-radius:2px;transition:width .3s;}
+.quiz-prog-label{font-size:11px;color:#999;}
+
+.quiz-card-wrap{animation:fadeIn .2s;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.quiz-mat-tag{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#E8730C;display:block;margin-bottom:.875rem;}
+.quiz-enunciado{font-size:15px;font-weight:600;color:#1B2A4A;line-height:1.6;margin-bottom:1.25rem;}
+.quiz-enunciado em{font-style:normal;color:#b85c00;}
+
+.quiz-opts-wrap{display:flex;flex-direction:column;gap:.5rem;}
+.qopt{padding:.875rem 1rem;border-radius:6px;border:1px solid rgba(0,0,0,.12);background:rgba(0,0,0,.02);color:#555;font-size:13px;cursor:pointer;text-align:left;transition:all .15s;line-height:1.55;display:flex;gap:.875rem;align-items:flex-start;}
+.qopt:hover:not([disabled]){border-color:#E8730C;color:#1B2A4A;}
+.opt-letter{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.qopt.certa{background:rgba(30,80,55,.35);border-color:rgba(60,150,90,.4);color:rgba(140,220,170,.9);}
+.qopt.certa .opt-letter{background:rgba(60,150,90,.5);border-color:transparent;color:#fff;}
+.qopt.errada{background:rgba(120,40,30,.2);border-color:rgba(200,80,60,.35);color:rgba(220,130,110,.85);}
+.qopt.errada .opt-letter{background:rgba(180,60,40,.4);border-color:transparent;color:#fff;}
+
+.quiz-fb{margin-top:.875rem;font-size:12.5px;line-height:1.65;padding:.75rem 1rem;border-radius:6px;display:none;border-left:3px solid;}
+.quiz-fb.show{display:block;}
+.quiz-fb.ok{background:rgba(30,80,55,.2);border-color:rgba(60,150,90,.5);color:rgba(140,220,170,.8);}
+.quiz-fb.nao{background:rgba(120,40,30,.15);border-color:rgba(232,115,12,.4);color:rgba(232,175,120,.8);}
+
+.btn-prox{margin-top:1rem;padding:8px 20px;background:#E8730C;color:#fff;border:none;border-radius:5px;font-size:13px;font-weight:600;cursor:pointer;display:none;}
+.btn-prox:hover{background:#c85f00;}
+.btn-prox.show{display:inline-block;}
+
+.resultado-wrap{text-align:center;padding:2rem 0;animation:fadeIn .2s;}
+.resultado-pct{font-size:56px;font-weight:700;color:#E8730C;line-height:1;}
+.resultado-sub{font-size:13px;color:#888;margin:.5rem 0 1rem;}
+.resultado-msg{font-size:13.5px;color:#666;line-height:1.7;max-width:400px;margin:0 auto 1.5rem;}
+.btn-retry{padding:8px 20px;border:1px solid rgba(232,115,12,.5);color:#E8730C;background:transparent;border-radius:5px;font-size:13px;cursor:pointer;}
+.btn-retry:hover{background:#E8730C;color:#fff;}
+
+/* ── FOOTER ── */
+.footer{text-align:center;padding:1.5rem 2rem;color:#aaa;font-size:11.5px;border-top:1px solid rgba(0,0,0,.08);max-width:820px;margin:0 auto;}
+.footer span{color:#E8730C;}
+
+@media(max-width:560px){
+  .header,.placar,.filtros,.modo-wrap,.content{padding-left:1.25rem;padding-right:1.25rem;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="tag">OAB 47 — 1ª Fase</span>
+  <h1>Pegadinhas que a <em>FGV ama</em> aplicar</h1>
+  <p>As armadilhas mais cobradas por matéria. Modo Estudo para entender, Modo Quiz para testar.</p>
+</div>
+
+<div class="topbar">
+  <div class="placar">
+    <div class="pg"><div class="v" id="pgVistas">0</div><div class="l">Vistas</div></div>
+    <div class="pg"><div class="v" id="pgAcertos">0</div><div class="l">Acertos</div></div>
+    <div class="pg"><div class="v" id="pgErros">0</div><div class="l">Erros</div></div>
+    <div class="pg"><div class="v" id="pgTotal">—</div><div class="l">Aproveit.</div></div>
+    <button class="pg-reset" onclick="resetarTudo()">↺ reiniciar</button>
+  </div>
+  <div class="filtros" id="filtros"></div>
+</div>
+
+<div class="modo-wrap">
+  <div class="modo-toggle">
+    <button class="modo-btn active" id="btnEstudo" onclick="setModo('estudo')">Modo Estudo</button>
+    <button class="modo-btn" id="btnQuiz" onclick="setModo('quiz')">Modo Quiz</button>
+  </div>
+</div>
+
+<div class="content">
+  <div id="viewEstudo"></div>
+  <div id="viewQuiz" style="display:none"></div>
+</div>
+
+<div class="footer">Prof. Caqui — OAB Descomplicada &nbsp;·&nbsp; <span>@sabrinedireito</span> &nbsp;·&nbsp; sahdireito.github.io</div>
+
+<script>
+const MATERIAS = [
+  {id:'dt',nome:'Direito do Trabalho',emoji:'⚖️',pegadinhas:[
+    {titulo:'Depósito Recursal — quem é isento?',errado:'A empresa em recuperação extrajudicial é isenta de depósito recursal.',certo:'Somente a empresa em recuperação JUDICIAL é isenta. A extrajudicial NÃO é isenta. Além disso, a empresa falida em regra não é isenta (salvo comprovação de hipossuficiência).',dica:'A pegadinha clássica é trocar judicial por extrajudicial.'},
+    {titulo:'Prazo dos recursos trabalhistas',errado:'O prazo para o Recurso Ordinário na Justiça do Trabalho é de 15 dias, igual ao CPC.',certo:'O prazo é de 8 dias, não 15. No processo do trabalho os prazos recursais são diferentes do CPC: RO = 8 dias, Embargos de Declaração = 5 dias.',dica:'Quando a prova falar "15 dias" em prazo recursal trabalhista, já desconfie.'},
+    {titulo:'Prazo para pagamento das verbas rescisórias',errado:'O pagamento das verbas rescisórias deve ser feito no 1º dia útil após o término do contrato.',certo:'Independente de aviso prévio trabalhado ou indenizado, o prazo é de até 10 dias corridos após o término do contrato (art. 477, §6º, CLT). A regra do "1º dia útil" era da legislação antiga.',dica:'A FGV adora colocar "1º dia útil" para confundir com a regra revogada.'},
+    {titulo:'Justa Causa — falta leve e proporcionalidade',errado:'Qualquer falta, mesmo leve, pode ser revertida em justa causa se repetida várias vezes.',certo:'A justa causa exige imediatidade, proporcionalidade, gradação e prova. Falta leve isolada não autoriza justa causa. A CLT traz rol taxativo no art. 482.',dica:'A FGV costuma descrever uma conduta leve e perguntar se configura justa causa.'},
+    {titulo:'Competência da Justiça do Trabalho',errado:'Após a EC 45/2004, a Justiça do Trabalho só julga conflitos entre empregado e empregador com vínculo de emprego formal.',certo:'A EC 45/2004 ampliou a competência para todas as relações de TRABALHO, não só de emprego. Relações de trabalho avulso, doméstico e outras também entram.',dica:'A restrição ao "vínculo de emprego" é a armadilha aqui.'},
+    {titulo:'Ausência de depósito recursal — efeito',errado:'A ausência de depósito recursal gera nulidade do recurso.',certo:'A ausência gera NÃO CONHECIMENTO do recurso, que é diferente de nulidade. Nulidade é vício; não conhecimento significa que o recurso não será sequer analisado.',dica:'Nulidade ≠ não conhecimento. A FGV adora essa distinção.'},
+    {titulo:'Prescrição bienal e quinquenal',errado:'A prescrição bienal é para cobrar verbas dos últimos 5 anos; a quinquenal é o prazo para ajuizar a ação.',certo:'É o inverso: bienal (2 anos) = prazo para ajuizar após término do contrato; quinquenal (5 anos) = profundidade da cobrança retroativa.',dica:'Memorize: bienal = prazo da AÇÃO; quinquenal = quanto tempo atrás você pode cobrar.'},
+    {titulo:'Trabalho doméstico e FGTS',errado:'O empregador doméstico é obrigado a depositar o FGTS desde a Constituição de 1988.',certo:'O FGTS para domésticos só se tornou obrigatório com a EC 72/2013 (PEC das Domésticas). Antes era facultativo. Regras da CLT geral não se aplicam automaticamente ao doméstico.',dica:'Doméstico tem regime especial — não aplique a CLT geral sem verificar.'},
+    {titulo:'Terceirização — responsabilidade da tomadora',errado:'Com a Lei 13.467/2017, a empresa tomadora passa a ser solidariamente responsável pelas verbas trabalhistas da empresa prestadora.',certo:'A responsabilidade da tomadora continua sendo SUBSIDIÁRIA, conforme a Súmula 331 do TST e a Lei 13.429/2017. Solidária significaria que qualquer uma pagaria o todo sem benefício de ordem.',dica:'Solidária vs. subsidiária: a tomadora só paga se a prestadora não puder.'},
+    {titulo:'Grupo econômico — requisitos',errado:'Só há grupo econômico quando há controle acionário direto entre as empresas ou quando atuam no mesmo ramo de atividade.',certo:'O art. 2º, §2º da CLT exige: interesse integrado + comunhão de interesses + atuação conjunta. Não há exigência de controle societário direto ou mesmo ramo.',dica:'A FGV insere critérios que a lei não exige para caracterização do grupo.'},
+  ]},
+  {id:'etica',nome:'Ética e Estatuto da OAB',emoji:'📜',pegadinhas:[
+    {titulo:'Exame da OAB — estagiário precisa?',errado:'O Exame da OAB é requisito tanto para inscrição como advogado quanto para inscrição como estagiário.',certo:'O exame só é exigido para inscrição como ADVOGADO. Para inscrição como estagiário, não é necessário — basta estar regularmente matriculado em curso jurídico.',dica:'Clássico: a prova tenta incluir o estagiário no requisito do exame.'},
+    {titulo:'Inscrição suplementar e direito a voto',errado:'O advogado inscrito suplementarmente em outro estado pode votar nas eleições da OAB desse estado.',certo:'O direito de voto é exclusivo da inscrição PRINCIPAL. A suplementar permite advogar habitualmente em outro estado, mas não confere direito de voto.',dica:'Suplementar = trabalhar; principal = votar.'},
+    {titulo:'Publicidade — consulta gratuita no 1º atendimento',errado:'O advogado pode anunciar "consulta gratuita no primeiro atendimento" para atrair clientes.',certo:'Isso é vedado pelo EAOAB. Configura mercantilização e captação irregular de clientela. A publicidade na advocacia deve ser informativa, sóbria e sem cunho comercial.',dica:'Qualquer anúncio com chamada para ação ou benefício financeiro para atrair cliente é vedado.'},
+    {titulo:'Nome de sociedade de advogados',errado:'A sociedade de advogados pode usar nome fantasia como "LegalCenter Advogados".',certo:'O nome da sociedade deve conter apenas o nome de sócios advogados (vivos ou falecidos). Nomes fantasia e abreviações comerciais são proibidos.',dica:'Toda vez que aparecer nome comercial para escritório, está errado.'},
+    {titulo:'Incompatibilidade — pode advogar fora do horário?',errado:'O servidor público incompatível pode advogar fora do seu horário de trabalho, desde que não seja contra o ente público em que trabalha.',certo:'Incompatibilidade é ABSOLUTA. O incompatível não pode advogar em hipótese alguma, em qualquer horário ou matéria. Essa regra é diferente do impedimento, que é apenas relativo.',dica:'Incompatível ≠ impedido. Incompatível = nunca. Impedido = com restrições.'},
+    {titulo:'Sigilo profissional — interesse público',errado:'O advogado pode revelar informação sigilosa do cliente quando houver relevante interesse público.',certo:'O sigilo profissional é quase absoluto. Só pode ser quebrado para evitar grave ameaça à vida ou em legítima defesa do próprio advogado. "Interesse público" genérico não é suficiente.',dica:'A FGV testa se o candidato aceita "interesse público" como exceção. Não aceite.'},
+    {titulo:'Honorários — tabela da OAB é obrigatória?',errado:'O advogado é obrigado a cobrar no mínimo o valor previsto na tabela de honorários da OAB.',certo:'A tabela é referência e parâmetro mínimo, mas não é obrigatória. O advogado pode ajustar livremente com o cliente, inclusive abaixo da tabela.',dica:'A tabela orienta, não obriga.'},
+    {titulo:'Acesso aos autos sem procuração',errado:'O advogado só pode ter acesso aos autos do processo se apresentar procuração da parte.',certo:'O advogado pode ter acesso aos autos mesmo sem procuração, salvo se o processo for sigiloso E ele não represente a parte. Isso é prerrogativa do advogado prevista no EAOAB.',dica:'Prerrogativa de acesso = regra. Exigência de procuração = exceção (processo sigiloso).'},
+    {titulo:'Penalidade de exclusão — precisa de trânsito em julgado?',errado:'A pena de exclusão da OAB só pode ser aplicada após o trânsito em julgado da decisão.',certo:'Basta a decisão final no processo disciplinar (não precisa de trânsito em julgado criminal ou cível). As penalidades na OAB são: censura, suspensão, exclusão e multa.',dica:'Processo disciplinar da OAB tem rito próprio, não depende de trânsito em julgado.'},
+    {titulo:'Captação em grupos de WhatsApp',errado:'O advogado pode oferecer seus serviços em grupos de WhatsApp desde que seja de forma discreta.',certo:'A captação de clientela é proibida em qualquer canal, incluindo WhatsApp, mesmo que discreta. O critério não é o canal, mas o objetivo de captar clientes.',dica:'Canal não importa. Captação = proibido sempre.'},
+  ]},
+  {id:'const',nome:'Direito Constitucional',emoji:'🏛️',pegadinhas:[
+    {titulo:'Controle difuso — efeito erga omnes?',errado:'No controle difuso de constitucionalidade, a decisão do STF tem efeito erga omnes automaticamente.',certo:'No controle difuso, o efeito é INTER PARTES. Para ter efeito erga omnes, a decisão precisa ser comunicada ao Senado, que pode suspender a execução da lei (art. 52, X, CF).',dica:'Difuso = inter partes (regra). Concentrado = erga omnes.'},
+    {titulo:'Cláusulas pétreas — são imutáveis?',errado:'As cláusulas pétreas da Constituição são absolutamente imutáveis e não podem ser tocadas por emenda.',certo:'Podem ser emendadas, mas não ABOLIDAS (art. 60, §4º). Você pode aprimorar ou ampliar um direito fundamental, mas não pode suprimir ou reduzir sua essência.',dica:'Imutável ≠ imodificável. Não pode abolir; pode aprimorar.'},
+    {titulo:'Direitos sociais são cláusulas pétreas?',errado:'Todos os direitos sociais do art. 6º da CF são cláusulas pétreas e não podem ser alterados por PEC.',certo:'Direitos sociais em si NÃO são cláusulas pétreas. Porém, alguns têm natureza de garantias individuais e podem receber essa proteção. O STF analisa caso a caso.',dica:'Apenas direitos e garantias INDIVIDUAIS são cláusulas pétreas expressamente.'},
+    {titulo:'Analfabeto — direitos políticos plenos?',errado:'O analfabeto tem direitos políticos plenos: pode votar e se candidatar.',certo:'O analfabeto pode VOTAR (facultativamente), mas NÃO pode se candidatar (não é elegível). Seus direitos políticos são parciais.',dica:'Votar: sim. Candidatar-se: não.'},
+    {titulo:'Foro parlamentar — crimes de qualquer natureza?',errado:'O parlamentar tem foro privilegiado no STF para qualquer crime, durante e após o mandato.',certo:'O foro especial só se aplica a crimes cometidos DURANTE e EM RAZÃO do mandato (STF, AP 937). Crimes sem relação com o mandato seguem o juízo comum.',dica:'FGV adora omitir o "em razão do mandato". Não deixe passar.'},
+    {titulo:'Prisão de parlamentar em flagrante',errado:'A prisão de parlamentar em flagrante depende de autorização prévia da respectiva Casa Legislativa.',certo:'A prisão em flagrante PODE ocorrer sem autorização. O que a Casa pode fazer é SUSTÁ-LA em 24 horas por voto da maioria de seus membros (art. 53, §2º, CF).',dica:'Não precisa de autorização prévia para prender. A Casa pode sustar depois.'},
+    {titulo:'Mandado de segurança contra particular',errado:'O mandado de segurança pode ser impetrado contra qualquer ato lesivo de direito líquido e certo, inclusive de particulares.',certo:'MS só cabe contra ato de AUTORIDADE PÚBLICA ou de particular no exercício de função pública delegada. Contra particular comum, não cabe MS.',dica:'Particular exercendo função pública = pode. Particular comum = não pode.'},
+    {titulo:'Município — ente federativo derivado?',errado:'Os municípios são entes federativos derivados, subordinados aos estados.',certo:'O município é ente federativo AUTÔNOMO e originário da federação brasileira. Não é subordinado ao estado, tem autonomia política, administrativa e financeira própria (art. 18, CF).',dica:'Brasil é o único país com município como ente federativo. Não é derivado de nada.'},
+    {titulo:'Habeas data — qualquer informação?',errado:'O habeas data serve para garantir acesso a qualquer tipo de informação pública ou privada sobre o impetrante.',certo:'O habeas data é restrito a informações pessoais do impetrante em BANCOS DE DADOS DE ENTIDADES GOVERNAMENTAIS ou de caráter público. Não serve para acessar qualquer informação.',dica:'Habeas data = informações pessoais + banco público. Nada além disso.'},
+    {titulo:'Ação popular — qualquer pessoa pode propor?',errado:'Qualquer pessoa pode propor ação popular para anular ato lesivo ao patrimônio público.',certo:'Apenas o CIDADÃO pode propor — quem está no pleno gozo dos direitos políticos (tem título de eleitor). Estrangeiro, menor e pessoa com direitos políticos suspensos não podem.',dica:'Cidadão = eleitor. Não é qualquer pessoa.'},
+  ]},
+  {id:'trib',nome:'Direito Tributário',emoji:'💰',pegadinhas:[
+    {titulo:'Quantas espécies tributárias existem?',errado:'O ordenamento brasileiro reconhece 3 espécies tributárias: impostos, taxas e contribuições de melhoria, conforme o CTN.',certo:'O CTN menciona 3, mas a CF/88 e o STF reconhecem 5 espécies: impostos, taxas, contribuições de melhoria, empréstimos compulsórios e contribuições especiais.',dica:'CTN fala em 3; CF + STF reconhecem 5. Na prova da OAB, use as 5.'},
+    {titulo:'Anterioridade — todos os tributos respeitam?',errado:'O princípio da anterioridade anual se aplica a todos os tributos sem exceção.',certo:'Há exceções: II, IE, IOF, IPI (extrafiscais) não precisam respeitar a anterioridade anual; empréstimo compulsório de guerra também não. Contribuições previdenciárias respeitam a anterioridade nonagesimal, não a anual.',dica:'Exceções à anterioridade são um prato cheio para a FGV.'},
+    {titulo:'Competência tributária pode ser delegada?',errado:'A competência tributária pode ser delegada a outro ente federativo por lei.',certo:'Competência tributária é INDELEGÁVEL (art. 7º, CTN). O que pode ser delegado é a CAPACIDADE ATIVA — as funções de arrecadar ou fiscalizar tributos.',dica:'Competência (criar o tributo) = indelegável. Capacidade ativa (cobrar) = delegável.'},
+    {titulo:'Crédito tributário nasce com o fato gerador?',errado:'O crédito tributário surge no momento da ocorrência do fato gerador.',certo:'O fato gerador faz nascer a OBRIGAÇÃO tributária, não o crédito. O crédito tributário nasce com o LANÇAMENTO (art. 142, CTN).',dica:'Fato gerador → obrigação. Lançamento → crédito. Sequências diferentes!'},
+    {titulo:'Sócio-gerente responde automaticamente?',errado:'O sócio-gerente de uma empresa responde automaticamente pelas dívidas tributárias da sociedade.',certo:'O sócio só responde pessoalmente se houver excesso de poderes, infração à lei ou ao contrato social (art. 135, CTN). Mera inadimplência da empresa não gera responsabilidade do sócio.',dica:'Inadimplência da empresa ≠ responsabilidade do sócio. Precisa de ato ilícito.'},
+    {titulo:'Imunidade x Isenção — são sinônimos?',errado:'Imunidade tributária e isenção são duas formas de exoneração fiscal com o mesmo efeito prático.',certo:'São institutos distintos: imunidade é vedação CONSTITUCIONAL ao poder de tributar. Isenção é benefício concedido por LEI que dispensa o pagamento do tributo.',dica:'Imunidade = CF. Isenção = lei. Essa distinção cai em todo exame.'},
+    {titulo:'Decadência x Prescrição tributária',errado:'A decadência no direito tributário é o prazo para cobrar o crédito já lançado.',certo:'Decadência = prazo para CONSTITUIR o crédito (lançar) → 5 anos do fato gerador. Prescrição = prazo para COBRAR o crédito já lançado → 5 anos da constituição definitiva.',dica:'Decadência vem antes (lançar); prescrição vem depois (cobrar).'},
+    {titulo:'ITBI incide em herança?',errado:'O ITBI municipal incide sobre a transmissão de imóvel por herança.',certo:'ITBI incide sobre transmissão INTER VIVOS a título oneroso. Herança é transmissão CAUSA MORTIS → tributa-se pelo ITCMD (estadual), não pelo ITBI.',dica:'Morte → ITCMD (estadual). Venda em vida → ITBI (municipal).'},
+    {titulo:'Limitações ao poder de tributar = imunidades?',errado:'As limitações constitucionais ao poder de tributar se resumem às imunidades tributárias.',certo:'As limitações abrangem tanto PRINCÍPIOS (legalidade, anterioridade, isonomia, vedação ao confisco etc.) quanto IMUNIDADES. As imunidades são apenas uma parte.',dica:'Limitações = princípios + imunidades. Imunidades sozinhas não esgotam o tema.'},
+    {titulo:'ISS sobre serviço público essencial',errado:'O ISS sempre incide sobre a prestação de serviços, inclusive os públicos essenciais.',certo:'ISS NÃO incide quando o serviço público essencial é prestado diretamente pelo ente público E sem cobrança de tarifa ou preço.',dica:'Sem cobrança + prestação direta pelo poder público = sem ISS.'},
+  ]},
+  {id:'penal',nome:'Direito Penal',emoji:'🔒',pegadinhas:[
+    {titulo:'Lei penal retroage?',errado:'A lei penal nunca retroage, aplicando-se sempre o princípio do tempus regit actum.',certo:'A lei penal RETROAGE, mas apenas quando for mais BENÉFICA ao réu (art. 2º, CP). Lei mais gravosa não retroage. Lei mais benéfica retroage mesmo após o trânsito em julgado.',dica:'Retroatividade benéfica é garantia fundamental. Afirmar que nunca retroage é errado.'},
+    {titulo:'Erro de proibição — exclui dolo e culpa?',errado:'O erro de proibição exclui o dolo e a culpa, assim como o erro de tipo.',certo:'Erro de tipo: pode excluir dolo e culpa (se essencial e escusável). Erro de proibição: NÃO exclui dolo. Pode excluir a culpabilidade se inevitável.',dica:'Erro de tipo → dolo/culpa. Erro de proibição → culpabilidade (nunca dolo).'},
+    {titulo:'Todo crime admite tentativa?',errado:'Qualquer crime pode ser praticado na forma tentada, desde que haja início de execução.',certo:'NÃO admitem tentativa: crimes culposos, crimes preterdolosos, crimes unissubsistentes (ato único, como injúria verbal) e contravenções penais.',dica:'A lista de crimes sem tentativa é cobrada com frequência. Memorize.'},
+    {titulo:'Legítima defesa — exige agressão consumada?',errado:'A legítima defesa só é cabível quando a agressão já foi consumada e o agente reage imediatamente.',certo:'A legítima defesa cabe contra agressão ATUAL ou IMINENTE. Agressão passada não admite legítima defesa.',dica:'Atual ou iminente = legítima defesa. Passada = não cabe.'},
+    {titulo:'Menor de 18 anos responde penalmente?',errado:'Menores de 18 anos podem responder penalmente em casos de crimes graves como homicídio.',certo:'O menor de 18 anos é ABSOLUTAMENTE inimputável (art. 27, CP). Jamais responde penalmente, independente da gravidade do crime. Responde pelo ECA.',dica:'Absolutamente inimputável = sem exceção. Qualquer crime, qualquer gravidade.'},
+    {titulo:'Desistência voluntária x arrependimento eficaz',errado:'Desistência voluntária e arrependimento eficaz são sinônimos e excluem o resultado típico do mesmo modo.',certo:'Desistência voluntária: agente para de executar antes de completar os atos. Arrependimento eficaz: atos já praticados, mas agente age para evitar o resultado.',dica:'Desistência = para antes. Arrependimento eficaz = age depois para evitar.'},
+    {titulo:'Estado de necessidade exclui culpabilidade?',errado:'O estado de necessidade é excludente de culpabilidade.',certo:'Estado de necessidade é excludente de ILICITUDE. As excludentes de ilicitude são: estado de necessidade, legítima defesa, estrito cumprimento do dever legal e exercício regular de direito.',dica:'Estado de necessidade = ilicitude. Inexigibilidade de conduta diversa = culpabilidade.'},
+    {titulo:'Prescrição — começa sempre da data do crime?',errado:'O prazo prescricional sempre começa a correr da data em que o crime foi cometido.',certo:'Regra geral: sim, começa do crime. Mas há exceções: crime permanente → começa do cessamento; crime continuado → do último ato; bigamia → do conhecimento pelo ofendido.',dica:'Regra geral + exceções. A FGV adora cobrar o crime permanente.'},
+    {titulo:'Concurso material — penas somam sempre?',errado:'No concurso material de crimes, as penas nunca se somam, aplicando-se a mais grave aumentada.',certo:'No concurso material (art. 69, CP) as penas SÃO SOMADAS. É no concurso formal e no crime continuado que se aplica a pena mais grave com aumento.',dica:'Material = soma. Formal/continuado = maior com aumento.'},
+    {titulo:'Coautor x Partícipe',errado:'Coautor e partícipe são a mesma coisa — qualquer um que contribui para o crime responde da mesma forma.',certo:'Coautor executa o núcleo do tipo. Partícipe induz, instiga ou auxilia, sem executar o tipo. Ambos respondem, mas a distinção importa para dosimetria.',dica:'Executa = coautor. Auxilia/instiga/induz = partícipe.'},
+  ]},
+  {id:'pp',nome:'Processo Penal',emoji:'👮',pegadinhas:[
+    {titulo:'Prazos do processo penal = CPC?',errado:'No processo penal, aplica-se subsidiariamente o prazo geral do CPC de 15 dias para os recursos.',certo:'O processo penal tem seus próprios prazos: apelação = 5 dias; RESE = 5 dias; defesa prévia no rito ordinário = 10 dias. Não se usa o prazo genérico do CPC.',dica:'Processo penal tem prazos próprios. Nunca aplique o prazo do CPC sem verificar.'},
+    {titulo:'Flagrante preparado é válido?',errado:'O flagrante preparado (quando a polícia induz o suspeito a praticar o crime) é forma legítima de prisão em flagrante.',certo:'O flagrante preparado é INVÁLIDO e não gera prisão em flagrante legítima (Súmula 145, STF). Configura crime impossível. Diferente do flagrante esperado (que é válido).',dica:'Preparado (induzido) = inválido. Esperado (aguardado) = válido.'},
+    {titulo:'Juiz pode decretar prisão preventiva de ofício?',errado:'O juiz pode decretar prisão preventiva de ofício quando verificar os requisitos do art. 312 do CPP.',certo:'Após o Pacote Anticrime (Lei 13.964/2019), o juiz NÃO pode decretar prisão preventiva de ofício. Só pode a requerimento do MP, do delegado ou do querelante.',dica:'Pós-2019: juiz não age de ofício na preventiva. Isso é cobrado com frequência.'},
+    {titulo:'MP pode desistir da ação penal pública?',errado:'O Ministério Público pode desistir da ação penal pública se verificar insuficiência de provas durante o processo.',certo:'O MP NÃO pode desistir da ação penal pública depois de proposta (art. 42, CPP). Pode pedir absolvição, mas não pode desistir. Princípio da indisponibilidade.',dica:'Indisponibilidade da ação penal: propôs, não pode desistir.'},
+    {titulo:'Foro por prerrogativa persiste após o mandato?',errado:'O parlamentar mantém o foro privilegiado no STF mesmo após o fim do mandato, para crimes cometidos durante ele.',certo:'Segundo o STF, o foro só vale para crimes praticados DURANTE e EM RAZÃO do mandato. Com o fim do mandato, o processo vai para o juízo de 1º grau.',dica:'Fim do mandato = fim do foro (regra geral).'},
+    {titulo:'Toda prova ilícita deve ser descartada?',errado:'Toda prova obtida por meio ilícito é absolutamente nula e deve ser excluída do processo, sem exceção.',certo:'Há exceções: teoria da descoberta inevitável e teoria da fonte independente (art. 157, §§1º e 2º, CPP). Se a prova seria descoberta por meio lícito de qualquer forma, pode ser usada.',dica:'Prova ilícita = regra de exclusão. Mas há exceções legais expressas.'},
+    {titulo:'Interrogatório — primeiro ato da instrução?',errado:'O interrogatório do réu é o primeiro ato da instrução criminal no procedimento ordinário.',certo:'Desde o Pacote Anticrime (art. 400, CPP), o interrogatório é o ÚLTIMO ato da instrução. O réu fala por último, após toda a produção de provas.',dica:'Pós-2019: interrogatório = último ato. "Primeiro ato" está errado.'},
+    {titulo:'RESE cabe para qualquer decisão?',errado:'O Recurso em Sentido Estrito (RESE) cabe para impugnar qualquer decisão interlocutória no processo penal.',certo:'O RESE só cabe nas hipóteses TAXATIVAS do art. 581 do CPP. Para decisões não listadas, cabe apelação ou nenhum recurso imediato.',dica:'RESE = rol taxativo. Fora do art. 581 = não cabe.'},
+    {titulo:'Brasil adota sistema inquisitivo?',errado:'O Brasil adota o sistema inquisitivo no processo penal, onde o juiz pode investigar e acusar.',certo:'O Brasil adota o sistema ACUSATÓRIO (reforçado pelo Pacote Anticrime). O juiz não pode investigar, não pode iniciar o processo penal. MP acusa, defesa defende, juiz julga.',dica:'Acusatório = funções separadas. Inquisitivo = funções concentradas no juiz.'},
+    {titulo:'Nulidade absoluta x relativa no processo penal',errado:'Toda nulidade no processo penal é absoluta e pode ser reconhecida a qualquer momento.',certo:'Nulidade absoluta: reconhecida a qualquer tempo, sem precisar provar prejuízo. Nulidade relativa: precisa ser arguida no momento oportuno e demonstrar prejuízo.',dica:'Absoluta = qualquer hora, sem provar prejuízo. Relativa = hora certa + prejuízo.'},
+  ]},
+  {id:'civil',nome:'Direito Civil',emoji:'📋',pegadinhas:[
+    {titulo:'Personalidade civil começa no nascimento?',errado:'A personalidade civil começa no nascimento com vida, e o nascituro não possui nenhuma proteção jurídica antes disso.',certo:'A personalidade civil começa com o nascimento com vida (art. 2º, CC), MAS a lei PROTEGE os direitos do nascituro desde a concepção. Isso inclui direitos hereditários, alimentos, reconhecimento de filiação.',dica:'Personalidade = nascimento. Proteção = desde a concepção.'},
+    {titulo:'Prescrição pode ser renunciada antes de consumada?',errado:'A prescrição pode ser renunciada tanto antes quanto depois de consumada, por ser direito disponível.',certo:'A prescrição só pode ser renunciada APÓS consumada (art. 191, CC). Renúncia prévia é nula.',dica:'Renúncia da prescrição = só depois de consumada.'},
+    {titulo:'Erro de direito invalida o negócio jurídico?',errado:'O erro de direito (desconhecimento da lei) é causa de anulação do negócio jurídico, assim como o erro de fato.',certo:'Em regra, o erro de direito NÃO invalida o negócio. A lei não escusa o desconhecimento (art. 3º, LINDB). Só erro de fato pode viciar o negócio como regra geral.',dica:'Ninguém se escusa de conhecer a lei. Erro de direito geralmente não anula.'},
+    {titulo:'Cláusula penal afasta perdas e danos?',errado:'Com a cláusula penal prevista no contrato, o credor não pode cumular pedido de indenização por perdas e danos.',certo:'A cláusula penal SUBSTITUI a indenização padrão. Mas se houver prejuízo superior ao valor da cláusula e houver previsão de cobrança do excedente, é possível cumular.',dica:'Cláusula penal = substitui; mas excedente pode ser cobrado se houver pacto.'},
+    {titulo:'Posse é direito real?',errado:'A posse é um direito real, assim como a propriedade e a servidão.',certo:'Posse NÃO é direito real. É uma situação fática que recebe proteção jurídica. Os direitos reais estão no art. 1.225 do CC e a posse não está entre eles.',dica:'Posse = situação fática protegida. Real = está no art. 1.225.'},
+    {titulo:'Responsabilidade objetiva depende de culpa?',errado:'Toda responsabilidade civil no ordenamento brasileiro exige a comprovação de culpa do causador do dano.',certo:'Existe a responsabilidade OBJETIVA, que independe de culpa — basta nexo causal e dano (ex: atividade de risco, CDC, dano ambiental). A subjetiva (com culpa) é a regra geral.',dica:'Regra = subjetiva (culpa). Exceção = objetiva (risco, CDC, etc.).'},
+    {titulo:'União estável precisa de contrato?',errado:'A união estável só é reconhecida juridicamente se as partes formalizarem um contrato de convivência registrado em cartório.',certo:'União estável é relação FÁTICA que independe de contrato (art. 1.723, CC). O contrato de convivência pode ser celebrado para regular efeitos patrimoniais, mas não é requisito.',dica:'União estável = fato. Contrato = opcional para regular patrimônio.'},
+    {titulo:'Ordem de vocação hereditária',errado:'Na sucessão legítima, o cônjuge sobrevivente herda antes dos ascendentes do falecido.',certo:'A ordem é: 1º descendentes (com cônjuge em alguns regimes); 2º ascendentes (com cônjuge); 3º cônjuge sobrevivente sozinho; 4º colaterais.',dica:'Descendentes > Ascendentes > Cônjuge sozinho > Colaterais.'},
+    {titulo:'Prazo para ação de reparação civil',errado:'O prazo prescricional para ação de reparação civil por ato ilícito é de 5 anos.',certo:'O prazo é de 3 anos (art. 206, §3º, V, CC). Esse é um dos prazos especiais do Código Civil. A confusão com 5 anos é clássica.',dica:'Responsabilidade civil = 3 anos. Atenção: é especial, não o geral de 10.'},
+    {titulo:'Usucapião ordinária x extraordinária',errado:'A usucapião extraordinária é aquela que exige justo título e boa-fé, por ter prazo menor.',certo:'É o inverso: usucapião ORDINÁRIA exige justo título + boa-fé (prazo menor). EXTRAORDINÁRIA dispensa justo título e boa-fé, mas exige prazo maior (15 anos, reduzível a 10).',dica:'Ordinária = com título/boa-fé. Extraordinária = sem, mas mais tempo.'},
+  ]},
+  {id:'pc',nome:'Processo Civil',emoji:'⚖️',pegadinhas:[
+    {titulo:'Prazos no CPC/2015 — dias corridos ou úteis?',errado:'No CPC/2015, os prazos processuais são contados em dias corridos, exceto quando a lei especificar.',certo:'O CPC/2015 inverteu a regra: os prazos são contados em dias ÚTEIS (art. 219). A exceção são os prazos em meses e anos.',dica:'CPC/2015: dias úteis é a regra. Dias corridos = exceção ou lei especial.'},
+    {titulo:'Competência absoluta pode ser modificada pelas partes?',errado:'As partes podem, por acordo, modificar tanto a competência relativa quanto a absoluta.',certo:'Somente a competência RELATIVA pode ser modificada pelas partes (prorrogação). A competência absoluta é inderrogável.',dica:'Absoluta = ninguém muda. Relativa = partes podem prorrogar.'},
+    {titulo:'Tutela de evidência exige perigo de dano?',errado:'Toda tutela provisória, seja de urgência ou de evidência, exige demonstração de perigo de dano iminente.',certo:'A tutela de URGÊNCIA exige perigo de dano. A tutela de EVIDÊNCIA NÃO exige — basta prova inequívoca do direito (art. 311, CPC).',dica:'Urgência = perigo. Evidência = apenas prova robusta, sem urgência.'},
+    {titulo:'Sociedade não personificada pode ser parte?',errado:'Sociedades sem personalidade jurídica não têm capacidade para ser parte em processo civil.',certo:'Podem sim! O art. 75, IX do CPC confere capacidade processual à sociedade não personificada, representada por quem a administra.',dica:'Sem personalidade jurídica ≠ sem capacidade processual.'},
+    {titulo:'Petição inicial deve trazer as provas?',errado:'A petição inicial deve conter as provas de todos os fatos alegados pelo autor, sob pena de inépcia.',certo:'A petição inicial deve conter os FATOS e FUNDAMENTOS JURÍDICOS do pedido, não necessariamente as provas. As provas são produzidas na fase probatória.',dica:'Petição = fatos + fundamentos. Provas = fase própria.'},
+    {titulo:'Recurso adesivo pode ser interposto isoladamente?',errado:'O recurso adesivo pode ser interposto mesmo que a parte contrária não tenha recorrido.',certo:'O recurso adesivo é DEPENDENTE do recurso principal. Se não houver recurso principal, não cabe adesivo (art. 997, §2º, CPC).',dica:'Sem recurso principal = sem recurso adesivo.'},
+    {titulo:'Agravo de instrumento cabe de qualquer decisão?',errado:'O agravo de instrumento é o recurso adequado para impugnar qualquer decisão interlocutória no CPC/2015.',certo:'O agravo de instrumento só cabe nas hipóteses TAXATIVAS do art. 1.015 do CPC. Para decisões não listadas, a parte aguarda e impugna em preliminar de apelação.',dica:'Art. 1.015 = rol taxativo (STJ confirma). Fora do rol = aguarda apelação.'},
+    {titulo:'Juiz sofre preclusão temporal?',errado:'O juiz está sujeito à preclusão temporal como as partes — se não decidir no prazo, perde o poder de decidir.',certo:'O juiz NÃO sofre preclusão temporal. Pode corrigir decisões interlocutórias até a sentença. Só a coisa julgada impede revisão.',dica:'Preclusão temporal = partes. Juiz = sem preclusão temporal.'},
+    {titulo:'Litispendência x coisa julgada',errado:'Litispendência e coisa julgada são fenômenos equivalentes que impedem a repropositura de demanda idêntica.',certo:'Litispendência: processo IDÊNTICO em curso (ainda não julgado). Coisa julgada: processo idêntico JÁ JULGADO com trânsito em julgado.',dica:'Litispendência = em andamento. Coisa julgada = já decidido com trânsito.'},
+    {titulo:'Nulidade relativa no processo civil',errado:'Toda nulidade processual civil é absoluta e pode ser reconhecida de ofício pelo juiz a qualquer momento.',certo:'Nulidade relativa deve ser arguida no momento oportuno e exige demonstração de prejuízo. Se não arguida a tempo, ocorre preclusão.',dica:'Relativa = arguição oportuna + prejuízo. Absoluta = qualquer tempo, de ofício.'},
+  ]},
+  {id:'adm',nome:'Direito Administrativo',emoji:'🏢',pegadinhas:[
+    {titulo:'Ato nulo pode ser convalidado?',errado:'Todo ato administrativo ilegal pode ser convalidado pela Administração, desde que não tenha causado prejuízo.',certo:'Somente atos com vícios SANÁVEIS podem ser convalidados (art. 55, Lei 9.784/99): vícios de competência e de forma. Atos com vício de finalidade, objeto ou motivo NÃO podem.',dica:'Convalidação = só vícios de competência e forma. Demais = anulação.'},
+    {titulo:'Poder de polícia é exclusivo da polícia?',errado:'O poder de polícia administrativa é prerrogativa exclusiva das forças policiais do Estado.',certo:'Poder de polícia é uma FUNÇÃO ADMINISTRATIVA exercida pela Administração Pública em geral. Fiscal da prefeitura, ANVISA, DETRAN exercem poder de polícia.',dica:'Poder de polícia = Administração toda. Polícia = apenas uma das exercentes.'},
+    {titulo:'Poder discricionário é ilimitado?',errado:'No poder discricionário, a Administração tem liberdade absoluta para agir conforme sua conveniência e oportunidade.',certo:'Discricionariedade tem limites: legalidade, moralidade, finalidade pública, razoabilidade e proporcionalidade.',dica:'Discrição ≠ arbitrariedade. Sempre há limites jurídicos.'},
+    {titulo:'Cargo em comissão exige concurso?',errado:'Os cargos em comissão na Administração Pública exigem aprovação em concurso público, assim como os cargos efetivos.',certo:'Cargo em comissão é de LIVRE NOMEAÇÃO e exoneração (art. 37, II, CF). Não exige concurso. Deve ser destinado a funções de direção, chefia e assessoramento.',dica:'Concurso = cargo efetivo. Comissão = livre nomeação.'},
+    {titulo:'Estado responde por qualquer dano?',errado:'O Estado responde objetivamente por qualquer dano causado a qualquer pessoa em qualquer situação.',certo:'A responsabilidade objetiva exige: dano, conduta de AGENTE PÚBLICO agindo nessa qualidade, e nexo causal. Culpa exclusiva da vítima ou de terceiro pode afastar a responsabilidade.',dica:'Nexo causal é indispensável. Culpa exclusiva da vítima = afasta responsabilidade.'},
+    {titulo:'Permissão de serviço público gera direito adquirido?',errado:'A permissão de serviço público, uma vez concedida, gera direito adquirido ao permissionário de mantê-la.',certo:'Permissão é ato PRECÁRIO e discricionário — pode ser revogada a qualquer tempo pela Administração.',dica:'Permissão = precária. Concessão = contratual e mais estável.'},
+    {titulo:'Toda contratação pública exige licitação?',errado:'O poder público é obrigado a licitar em toda e qualquer contratação, sem exceção.',certo:'Há hipóteses de DISPENSA e de INEXIGIBILIDADE de licitação. Ex: artista consagrado (inexigibilidade); pequenas compras (dispensa).',dica:'Licitação = regra. Dispensa e inexigibilidade = exceções expressamente previstas.'},
+    {titulo:'Judiciário pode revisar o mérito administrativo?',errado:'O Poder Judiciário pode revisar tanto a legalidade quanto o mérito do ato administrativo discricionário.',certo:'O Judiciário controla apenas a LEGALIDADE do ato administrativo. O mérito (conveniência e oportunidade) é reservado à Administração.',dica:'Judiciário = legalidade. Mérito = só a Administração.'},
+    {titulo:'Revogação x anulação de ato administrativo',errado:'Revogação e anulação têm o mesmo efeito: desfazem o ato e retroagem à origem.',certo:'Revogação: ato VÁLIDO, mas inconveniente → efeito EX NUNC (não retroage). Anulação: ato ILEGAL → efeito EX TUNC (retroage à origem).',dica:'Revogação = ex nunc. Anulação = ex tunc.'},
+    {titulo:'Todo ato pode ser delegado?',errado:'Na Administração Pública, qualquer competência pode ser delegada a outro órgão ou agente.',certo:'Existem competências INDELEGÁVEIS (art. 13, Lei 9.784/99): edição de atos normativos, decisão em recursos administrativos e competências exclusivas.',dica:'Delegação = possível, mas com exceções. Art. 13 da Lei 9.784 lista o que não pode.'},
+  ]},
+  {id:'emp',nome:'Direito Empresarial',emoji:'🏦',pegadinhas:[
+    {titulo:'Empresário individual tem personalidade jurídica?',errado:'O empresário individual possui personalidade jurídica distinta da pessoa física, assim como a LTDA.',certo:'O empresário individual NÃO tem personalidade jurídica distinta. Ele tem CNPJ, mas sua pessoa jurídica é a mesma da pessoa física. Responde ilimitadamente com seu patrimônio pessoal.',dica:'CNPJ ≠ personalidade jurídica. Empresário individual = pessoa física registrada.'},
+    {titulo:'EIRELI ainda existe?',errado:'A EIRELI (Empresa Individual de Responsabilidade Limitada) é uma opção válida para quem deseja atuar sozinho com responsabilidade limitada.',certo:'A EIRELI foi EXTINTA pela Lei 14.195/2021 e convertida automaticamente em sociedade limitada unipessoal (SLU).',dica:'EIRELI = extinta em 2021. Hoje = sociedade limitada unipessoal.'},
+    {titulo:'Sócio de LTDA nunca responde com bens pessoais?',errado:'O sócio de uma sociedade limitada nunca responde com seu patrimônio pessoal pelas dívidas da empresa.',certo:'Em regra, a responsabilidade é limitada ao capital social. Mas em caso de DESCONSIDERAÇÃO DA PERSONALIDADE JURÍDICA (art. 50, CC) o sócio pode responder pessoalmente.',dica:'Limitada = regra. Desconsideração = exceção que responsabiliza o sócio.'},
+    {titulo:'Desconsideração atinge todos os sócios?',errado:'Ao ser decretada a desconsideração da personalidade jurídica, todos os sócios da empresa respondem pessoalmente.',certo:'A desconsideração atinge APENAS os sócios que agiram com abuso da personalidade, desvio de finalidade ou confusão patrimonial.',dica:'Desconsideração = individualizada. Só quem abusou responde.'},
+    {titulo:'Capital da S.A. é dividido em quotas?',errado:'O capital social de uma sociedade anônima é dividido em quotas entre os sócios.',certo:'S.A. divide o capital em AÇÕES. Quotas são da sociedade LIMITADA (LTDA).',dica:'S.A. = ações. LTDA = quotas. Nunca confunda.'},
+    {titulo:'Sociedade simples é informal?',errado:'A sociedade simples é uma forma de sociedade informal, sem necessidade de registro.',certo:'Simples ≠ informal. A sociedade simples deve ser registrada no Registro Civil das Pessoas Jurídicas. É simples em relação ao objeto (não empresarial), não à estrutura.',dica:'Simples = objeto não empresarial, não estrutura informal.'},
+    {titulo:'Empresário rural está sempre sujeito à falência?',errado:'O empresário rural, por exercer atividade econômica organizada, está sempre sujeito ao regime falimentar.',certo:'O empresário rural só se submete à falência se OPTAR pelo registro na Junta Comercial (art. 971, CC). Sem registro, não se sujeita à Lei de Falências.',dica:'Rural + registro voluntário = sujeito à falência. Sem registro = não.'},
+    {titulo:'Falência é punição?',errado:'A falência é uma punição ao empresário que não cumpriu suas obrigações financeiras.',certo:'Falência é medida de natureza PATRIMONIAL e coletiva — visa liquidar o ativo para pagar credores. Não tem natureza punitiva. Crime falimentar é apurado separadamente.',dica:'Falência = liquidação patrimonial. Crime = processo penal separado.'},
+    {titulo:'Nome empresarial protegido após cancelamento?',errado:'O nome empresarial perde proteção imediatamente após o cancelamento do registro na Junta Comercial.',certo:'Após o cancelamento do registro, o nome empresarial permanece protegido por até 1 ANO (art. 1.166, CC).',dica:'Cancelamento ≠ perda imediata. Há 1 ano de proteção residual.'},
+    {titulo:'Avalista pode se exonerar antes do vencimento?',errado:'O avalista pode solicitar sua exoneração do aval a qualquer momento antes do vencimento do título.',certo:'O aval é autônomo e irrevogável. O avalista NÃO pode se livrar unilateralmente — responde solidariamente como o avalizado.',dica:'Aval = irrevogável. Avalista responde igual ao devedor principal.'},
+  ]},
+];
+
+// ── STATE ──────────────────────────────────────────────
+let vistas=new Set(),acertosQuiz=0,errosQuiz=0,modoAtual='estudo',matFiltro='todas',quizFila=[],quizIdx=0;
+
+// ── INIT ───────────────────────────────────────────────
+function init(){
+  buildFiltros();
+  renderEstudo();
+  buildQuizFila();
+}
+
+function buildFiltros(){
+  const c=document.getElementById('filtros');
+  [{id:'todas',nome:'Todas',emoji:'🔥'},...MATERIAS].forEach(m=>{
+    const b=document.createElement('button');
+    b.className='filtro-btn'+(m.id==='todas'?' active':'');
+    b.dataset.mat=m.id;
+    b.textContent=m.emoji+' '+m.nome;
+    b.onclick=()=>setFiltro(m.id);
+    c.appendChild(b);
+  });
+}
+
+function setFiltro(id){
+  matFiltro=id;
+  document.querySelectorAll('.filtro-btn').forEach(b=>b.classList.toggle('active',b.dataset.mat===id));
+  if(modoAtual==='estudo') renderEstudo();
+  else{buildQuizFila();renderQuiz();}
+}
+
+function setModo(m){
+  modoAtual=m;
+  document.getElementById('btnEstudo').classList.toggle('active',m==='estudo');
+  document.getElementById('btnQuiz').classList.toggle('active',m==='quiz');
+  document.getElementById('viewEstudo').style.display=m==='estudo'?'block':'none';
+  document.getElementById('viewQuiz').style.display=m==='quiz'?'block':'none';
+  if(m==='quiz'){buildQuizFila();renderQuiz();}
+}
+
+// ── MODO ESTUDO ────────────────────────────────────────
+function renderEstudo(){
+  const view=document.getElementById('viewEstudo');
+  const mats=matFiltro==='todas'?MATERIAS:MATERIAS.filter(m=>m.id===matFiltro);
+  view.innerHTML='';
+  mats.forEach(mat=>{
+    const total=mat.pegadinhas.length;
+    const vN=mat.pegadinhas.filter((_,i)=>vistas.has(mat.id+'_'+i)).length;
+    const pct=total?Math.round(vN/total*100):0;
+
+    const bloco=document.createElement('div');
+    bloco.className='materia-bloco';
+    bloco.innerHTML=`<div class="mat-titulo">
+      <span style="font-size:15px">${mat.emoji}</span>
+      <h2>${mat.nome}</h2>
+      <span class="mat-badge">${vN}/${total}</span>
+      <div class="mat-progress"><div class="mat-progress-fill" id="prog_${mat.id}" style="width:${pct}%"></div></div>
+    </div>`;
+
+    mat.pegadinhas.forEach((p,i)=>{
+      const key=mat.id+'_'+i;
+      const card=document.createElement('div');
+      card.className='pegadinha-card'+(vistas.has(key)?' vista':'');
+      card.innerHTML=`<div class="card-header">
+        <div class="card-num">${String(i+1).padStart(2,'0')}</div>
+        <div class="card-titulo">${p.titulo}</div>
+        <div class="card-arrow">▾</div>
+      </div>
+      <div class="card-body">
+        <div class="row-errado">
+          <div class="row-label err">🚫 O que a FGV coloca</div>
+          <div class="row-texto">${p.errado}</div>
+        </div>
+        <div>
+          <div class="row-label ok">✓ A resposta certa</div>
+          <div class="row-texto certo">${p.certo}</div>
+        </div>
+        ${p.dica?`<div class="dica-txt">💡 ${p.dica}</div>`:''}
+      </div>`;
+
+      card.querySelector('.card-header').onclick=()=>{
+        const isOpen=card.classList.contains('open');
+        card.classList.toggle('open',!isOpen);
+        if(!isOpen){
+          vistas.add(key);
+          card.classList.add('vista');
+          updatePlacar();
+          const vN2=mat.pegadinhas.filter((_,j)=>vistas.has(mat.id+'_'+j)).length;
+          const pf=document.getElementById('prog_'+mat.id);
+          if(pf) pf.style.width=Math.round(vN2/total*100)+'%';
+          const badge=bloco.querySelector('.mat-badge');
+          if(badge) badge.textContent=vN2+'/'+total;
+        }
+      };
+      bloco.appendChild(card);
+    });
+    view.appendChild(bloco);
+  });
+}
+
+// ── MODO QUIZ ──────────────────────────────────────────
+function buildQuizFila(){
+  const mats=matFiltro==='todas'?MATERIAS:MATERIAS.filter(m=>m.id===matFiltro);
+  quizFila=[];
+  mats.forEach(mat=>mat.pegadinhas.forEach((p,i)=>quizFila.push({mat:mat.nome,emoji:mat.emoji,p,key:mat.id+'_'+i})));
+  for(let i=quizFila.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[quizFila[i],quizFila[j]]=[quizFila[j],quizFila[i]];}
+  quizIdx=0;
+}
+
+function renderQuiz(){
+  const view=document.getElementById('viewQuiz');
+  if(quizIdx>=quizFila.length){
+    const tot=acertosQuiz+errosQuiz||1;
+    const pct=Math.round(acertosQuiz/tot*100);
+    const msg=pct>=80?'Excelente! A FGV não vai te pegar nessa.':pct>=60?'Bom resultado. Revise as que errou e refaça o quiz.':'Ainda tem margem para melhorar. Revise no Modo Estudo e tente novamente.';
+    view.innerHTML=`<div class="quiz-container"><div class="resultado-wrap">
+      <div class="resultado-pct">${pct}%</div>
+      <div class="resultado-sub">${acertosQuiz} acertos de ${acertosQuiz+errosQuiz} questões</div>
+      <div class="resultado-msg">${msg}</div>
+      <button class="btn-retry" onclick="buildQuizFila();acertosQuiz=0;errosQuiz=0;updatePlacar();renderQuiz()">↺ Refazer quiz</button>
+    </div></div>`;
+    return;
+  }
+  const item=quizFila[quizIdx];
+  const p=item.p;
+  const shuffled=[{texto:p.errado,certa:false},{texto:p.certo,certa:true}].sort(()=>Math.random()-.5);
+  const prog=Math.round(quizIdx/quizFila.length*100);
+  view.innerHTML=`<div class="quiz-container">
+    <div class="quiz-prog-row">
+      <div class="quiz-prog-bar"><div class="quiz-prog-fill" style="width:${prog}%"></div></div>
+      <span class="quiz-prog-label">${quizIdx+1} / ${quizFila.length}</span>
+    </div>
+    <div class="quiz-card-wrap">
+      <span class="quiz-mat-tag">${item.emoji} ${item.mat}</span>
+      <div class="quiz-enunciado">Qual afirmação sobre <em>"${p.titulo}"</em> está correta?</div>
+      <div class="quiz-opts-wrap">
+        ${shuffled.map((o,i)=>`<button class="qopt" data-certa="${o.certa}" onclick="responderQuiz(this)">
+          <span class="opt-letter">${['A','B'][i]}</span>
+          <span>${o.texto}</span>
+        </button>`).join('')}
+      </div>
+      <div class="quiz-fb" id="qfb"></div>
+      <button class="btn-prox" id="qnext" onclick="quizIdx++;renderQuiz()">Próxima →</button>
+    </div>
+  </div>`;
+}
+
+function responderQuiz(btn){
+  const certa=btn.dataset.certa==='true';
+  document.querySelectorAll('.qopt').forEach(b=>{b.disabled=true;b.classList.add(b.dataset.certa==='true'?'certa':'errada');});
+  const item=quizFila[quizIdx];
+  const fb=document.getElementById('qfb');
+  if(certa){acertosQuiz++;fb.className='quiz-fb show ok';fb.textContent='✓ Correto! '+item.p.dica;}
+  else{errosQuiz++;fb.className='quiz-fb show nao';fb.textContent='✗ Incorreto. '+item.p.dica;}
+  vistas.add(item.key);
+  updatePlacar();
+  document.getElementById('qnext').className='btn-prox show';
+}
+
+function updatePlacar(){
+  document.getElementById('pgVistas').textContent=vistas.size;
+  document.getElementById('pgAcertos').textContent=acertosQuiz;
+  document.getElementById('pgErros').textContent=errosQuiz;
+  const tot=acertosQuiz+errosQuiz;
+  document.getElementById('pgTotal').textContent=tot?Math.round(acertosQuiz/tot*100)+'%':'—';
+}
+
+function resetarTudo(){
+  vistas.clear();acertosQuiz=0;errosQuiz=0;updatePlacar();buildQuizFila();
+  if(modoAtual==='estudo') renderEstudo();
+  else renderQuiz();
+}
+
+init();
+</script>
+</body>
+</html>
